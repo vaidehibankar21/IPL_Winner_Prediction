@@ -2,6 +2,28 @@ import streamlit as st
 import pandas as pd
 import pickle
 import matplotlib.pyplot as plt
+import os
+
+VISIT_FILE = "visit_count.txt"
+
+if "visited" not in st.session_state:
+    st.session_state.visited = True
+
+    if not os.path.exists(VISIT_FILE):
+        with open(VISIT_FILE, "w") as f:
+            f.write("0")
+
+    with open(VISIT_FILE, "r") as f:
+        visit_count = int(f.read())
+
+    visit_count += 1
+
+    with open(VISIT_FILE, "w") as f:
+        f.write(str(visit_count))
+else:
+    with open(VISIT_FILE, "r") as f:
+        visit_count = int(f.read())
+st.sidebar.metric("👀 Total Visits", visit_count)
 
 # =========================
 # Load model & encoder
@@ -82,3 +104,23 @@ if st.checkbox("Show Past Matches and Predictions"):
     st.subheader("Actual vs Predicted Winners")
     st.dataframe(df[['batting_team','bowling_team','runs_scored','overs','wickets',
                      'target_runs','winner','predicted_winner']].head(20))
+    st.divider()
+st.subheader("⭐ Rate this App")
+
+rating = st.slider("How would you rate this app?", 1, 5)
+
+if st.button("Submit Rating"):
+    rating_file = "ratings.csv"
+
+    if os.path.exists(rating_file):
+        ratings_df = pd.read_csv(rating_file)
+    else:
+        ratings_df = pd.DataFrame(columns=["rating"])
+
+    ratings_df.loc[len(ratings_df)] = rating
+    ratings_df.to_csv(rating_file, index=False)
+
+    st.success("Thank you for your feedback!")
+if os.path.exists("ratings.csv"):
+    avg_rating = round(pd.read_csv("ratings.csv")["rating"].mean(), 2)
+    st.sidebar.metric("⭐ Avg Rating", avg_rating)
