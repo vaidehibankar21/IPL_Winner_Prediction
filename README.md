@@ -45,6 +45,3 @@ pip install -r requirements.txt
 Run the Streamlit app:
 
 streamlit run app.py
-
-
-Note: The app is currently not deployed online; run it locally to make predictions.
